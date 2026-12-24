@@ -1,0 +1,70 @@
+--- a/Assets/Scrips/Elements/Battle/BattleSimulationServer.cs
++++ b/Assets/Scrips/Elements/Battle/BattleSimulationServer.cs
+@@ -91,6 +91,11 @@
+     [Serializable]
+     public class SkillExecEventData
+     {
++        public long ObservedAtk { get; set; }
++        public long ObservedBaseAtk { get; set; }
++        public double ObservedCritDmg { get; set; }
++        public long ObservedDef { get; set; }
++        public long ObservedMDef { get; set; }
+         public int UnitId { get; set; }
+         public int SkillId { get; set; }
+         public string SkillName { get; set; }
+@@ -102,6 +107,11 @@
+     [Serializable]
+     public class HitTraceEventData
+     {
++        public long ObservedAtk { get; set; }
++        public long ObservedBaseAtk { get; set; }
++        public double ObservedCritDmg { get; set; }
++        public long ObservedDef { get; set; }
++        public long ObservedMDef { get; set; }
+         public int Frame { get; set; }
+         public int SourceUnitId { get; set; }
+         public int TargetUnitId { get; set; }
+--- a/Assets/Scrips/Elements/Battle/BattleStatistics.cs
++++ b/Assets/Scrips/Elements/Battle/BattleStatistics.cs
+@@ -534,6 +534,9 @@
+             ActiveSkillExecEventIndexByUnitId[unit.UnitId] = SkillExecEvents.Count;
+             SkillExecEvents.Add(new SkillExecEventData
+             {
++                ObservedAtk = (long)unit.AtkZero,
++                ObservedBaseAtk = unit.StartAtk,
++                ObservedCritDmg = unit.PhysicalCriticalDamageRateOrMin,
+                 UnitId = unit.UnitId,
+                 SkillId = skillId,
+                 SkillName = ResolveSkillName(unit, skillId, skillName),
+@@ -580,6 +583,11 @@
+
+             HitTraceEvents.Add(new HitTraceEventData
+             {
++                ObservedAtk = source == null ? 0 : (long)source.AtkZero,
++                ObservedBaseAtk = source?.StartAtk ?? 0,
++                ObservedCritDmg = source?.PhysicalCriticalDamageRateOrMin ?? 0,
++                ObservedDef = (long)target.DefZero,
++                ObservedMDef = (long)target.MagicDefZero,
+                 Frame = BattleHeaderController.CurrentFrameCount,
+                 SourceUnitId = source?.UnitId ?? 0,
+                 TargetUnitId = target.UnitId,
+@@ -609,9 +617,7 @@
+             double energyAfter)
+         {
+             if (!NeedsTpChangeTrace() ||
+-                target == null ||
+-                target.IsOther ||
+-                target.IsSummonOrPhantom)
++                target == null)
+             {
+                 return;
+             }
+@@ -620,7 +626,7 @@
+             double appliedDelta = energyAfter - energyBefore;
+             bool isUbConsume = setEnergyType == eSetEnergyType.BY_USE_SKILL;
+
+-            if (!isUbConsume && appliedDelta <= 0)
++            if (!isUbConsume && appliedDelta == 0 && deltaBeforeCap == 0)
+             {
+                 return;
+             }

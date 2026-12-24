@@ -1,0 +1,24 @@
+--- a/Assets/Scrips/Elements/UnitCtrl.cs
++++ b/Assets/Scrips/Elements/UnitCtrl.cs
+@@ -2112,9 +2112,9 @@
+
+         public LongWithEx MagicStrZero => (MagicStr.Max(0) + getAdditionalBuffDictionary(BuffParamKind.MAGIC_STR));
+
+-        public LongWithEx DefZero => (Def.Max(0) + getAdditionalBuffDictionary(BuffParamKind.DEF));
+-
+-        public LongWithEx MagicDefZero => (MagicDef.Max(0) + getAdditionalBuffDictionary(BuffParamKind.MAGIC_DEF));
++        public LongWithEx DefZero => ((Def - (UnitId==300404 && Elements.Battle.Timing.RemoveDef>0 && Elements.Battle.Timing.Selected() ? Elements.Battle.Timing.RemoveDef : 0)).Max(0) + getAdditionalBuffDictionary(BuffParamKind.DEF));
++
++        public LongWithEx MagicDefZero => ((MagicDef - (UnitId==300404 && Elements.Battle.Timing.RemoveDef>0 && Elements.Battle.Timing.Selected() ? Elements.Battle.Timing.RemoveDef : 0)).Max(0) + getAdditionalBuffDictionary(BuffParamKind.MAGIC_DEF));
+
+         public long DodgeZero => (long)(Math.Max(0, Dodge) + getAdditionalBuffDictionary(BuffParamKind.DODGE));
+
+@@ -7923,6 +7923,8 @@
+           int _actionId = 0,
+           string _describe = null)
+         {
++            if (Elements.Battle.Timing.NoAttackDown && !_isBuff && _skillId==3004041 &&
++                (_kind == BuffParamKind.ATK || _kind == BuffParamKind.MAGIC_STR)) return;
+             if (!_isBuff && IsAbnormalState(eAbnormalState.NO_DEBUF))
+             {
+                 SetMissAtk(_source, eMissLogType.DODGE_BY_NO_DAMAGE_MOTION);

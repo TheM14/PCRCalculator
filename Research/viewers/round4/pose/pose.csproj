@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><NuGetAudit>false</NuGetAudit></PropertyGroup>
+<ItemGroup>
+<Reference Include="AssetsTools.NET"><HintPath>../../engine3/AssetsTools.NET.dll</HintPath></Reference>
+<Reference Include="PCRCalculatorServer"><HintPath>../../engine3/PCRCalculatorServer.dll</HintPath></Reference>
+</ItemGroup>
+</Project>

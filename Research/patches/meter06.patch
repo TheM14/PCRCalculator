@@ -1,0 +1,29 @@
+--- a/Assets/Scrips/Elements/Battle/BattleManager.cs
++++ b/Assets/Scrips/Elements/Battle/BattleManager.cs
+@@ -1022,7 +1022,20 @@
+                 }
+             }
+             ++FrameCount;
+-            Timing.Step(FrameCount);
++            {
++    int cf = BattleHeaderController.CurrentFrameCount;
++    if (cf == 1) System.Console.WriteLine("ui6,start");
++    if (cf >= 1422 && cf <= 1438 || cf >= 1908 && cf <= 1922 || cf >= 3277 && cf <= 3301 || cf >= 3957 && cf <= 3971 ||
++        cf >= 4125 && cf <= 4130 || cf >= 5133 && cf <= 5141 || cf >= 5281 && cf <= 5288) {
++        foreach (var u in UnitList) {
++            if (u.UnitId!=135301 && u.UnitId!=130101 && u.UnitId!=135601 && u.UnitId!=134001) continue;
++            var spine = u.GetCurrentSpineCtrl();
++            var track = spine?.state?.GetCurrent(0);
++            System.Console.WriteLine(System.FormattableString.Invariant($"ui6,{cf},{FrameCount},{u.UnitId},{track?.Animation?.Name},{track?.AnimationTime*60f:F5},{track?.AnimationTime:R}"));
++        }
++    }
++}
++Timing.Step(FrameCount);
+             if (BattleLeftTime <= 0.0 && battleResult != eBattleResult.WIN)
+             {
+ #if ENABLE_THREADING
+@@ -6522,3 +6535,4 @@
+         }
+     }
+ }
++

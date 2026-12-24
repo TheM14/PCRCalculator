@@ -1,0 +1,29 @@
+--- a/Assets/Scrips/Elements/Battle/BattleManager.cs
++++ b/Assets/Scrips/Elements/Battle/BattleManager.cs
+@@ -1022,7 +1022,20 @@
+                 }
+             }
+             ++FrameCount;
+-            Timing.Step(FrameCount);
++            {
++    int cf = BattleHeaderController.CurrentFrameCount;
++    if (_canUpdateTime && cf == 1) System.Console.WriteLine("u19,start");
++    if (_canUpdateTime && (cf>=1030 && cf<=1089 || cf>=1450 && cf<=1525 || cf>=1575 && cf<=1630 || cf>=1915 && cf<=1975 || cf>=2970 && cf<=3020 || cf>=3310 && cf<=3380 || cf>=3586 && cf<=3661 || cf>=4380 && cf<=4440 || cf>=4600 && cf<=4640 || cf>=4800 && cf<=4860 || cf>=5260 && cf<=5290)){
++        var buf19=new System.Text.StringBuilder();
++        buf19.Append("u19,").Append(cf).Append(",").Append(FrameCount);
++        foreach(var u in UnitList.Concat(EnemyList)){
++            var sp=u.GetCurrentSpineCtrl();var track=sp?.state?.GetCurrent(0);
++            buf19.Append(",").Append(u.UnitId).Append("|").Append(track?.Animation?.Name).Append("|").Append((track?.AnimationTime??0f).ToString("R",System.Globalization.CultureInfo.InvariantCulture)).Append("|").Append((int)(double)u.Energy).Append("|").Append((long)u.Hp);
++        }
++        System.Console.WriteLine(buf19.ToString());
++    }
++}
++Timing.Step(FrameCount);
+             if (BattleLeftTime <= 0.0 && battleResult != eBattleResult.WIN)
+             {
+ #if ENABLE_THREADING
+@@ -6522,3 +6535,4 @@
+         }
+     }
+ }
++

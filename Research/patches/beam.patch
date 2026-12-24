@@ -1,0 +1,39 @@
+--- a/Assets/Scrips/Elements/Battle/BattleManager.cs
++++ b/Assets/Scrips/Elements/Battle/BattleManager.cs
+@@ -706,7 +706,7 @@
+                     if (IsFramePause || !(deltaTimeAccumulated >= 0.0) && !skipping && !skipUB)
+                         break;
+
+-                    updateFrame();
++                    updateFrame();if(Timing.BeamStop)return;
+                     deltaTimeAccumulated -= DeltaTime_60fps;
+
+                     // UnityEngine.Debug.LogError(stopWatch.ElapsedMilliseconds);
+@@ -721,7 +721,7 @@
+ #endif
+                 while (FrameCount < targetFrameCount && !IsFramePause)
+                 {
+-                    updateFrame();
++                    updateFrame();if(Timing.BeamStop)return;
+                     if (IsPrincessSkillMovieRunning)
+                         break;
+                 }
+@@ -2112,7 +2112,7 @@
+         {
+             if (GameState == eBattleGameState.PLAY)
+             {
+-                updateFrame();
++                updateFrame();if(Timing.BeamStop)return;
+             }
+             else
+             {
+--- a/PCRCalculatorServer/ThreadController.cs
++++ b/PCRCalculatorServer/ThreadController.cs
+@@ -159,6 +159,6 @@
+             while (!BattleManager.Instance.battleFinishedProcessed)
+             {
+-                CoroutineRunner.Update();
++                CoroutineRunner.Update();if (Timing.BeamStop)break;
+                 if (watch.ElapsedMilliseconds > 60000)
+                 {
+                     Console.WriteLine("battle stuck detected, request = " + JsonConvert.SerializeObject(request));

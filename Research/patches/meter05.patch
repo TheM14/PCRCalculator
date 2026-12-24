@@ -1,0 +1,55 @@
+--- a/Assets/Scrips/Elements/Battle/BattleManager.cs
++++ b/Assets/Scrips/Elements/Battle/BattleManager.cs
+@@ -866,7 +866,19 @@
+         public Dictionary<int, Dictionary<int, bool>> IsSkillReady = new Dictionary<int, Dictionary<int, bool>>();
+ #endif
+
+-        private void updateFrame()
++                    void Meter36(string stage) {
++                int frame = BattleHeaderController.CurrentFrameCount;
++                if (frame < 3209 || frame > 3317) return;
++                foreach (var team in new[] { UnitList, EnemyList }) {
++                    foreach (var unit in team) {
++                        var spine=unit.GetCurrentSpineCtrl();
++                        var entry=spine?.state?.GetCurrent(0);
++                        var place=unit.BottomTransform.position;
++                        System.Console.WriteLine($"meter36,{stage},{frame},{unit.UnitId},{entry?.Animation?.Name},{entry?.AnimationTime*60f:F4},{entry?.TrackTime*60f:F4},{place.x:F6},{place.y:F6},{place.z:F6},{spine?.timeScale},{spine?.state?.TimeScale},{spine?.transform.localScale.x:F6},{spine?.transform.localScale.y:F6},{unit.transform.localScale.x:F6}");
++                    }
++                }
++            }
++            private void updateFrame()
+         {
+             if (battleFinished) return;
+ #if ENABLE_THREADING
+@@ -993,7 +1005,7 @@
+                 RecordUpdateFrameDiagnosticsPhase(collectFrameDiagnostics, ref framePhaseStartTicks, ref UpdateFrameStatsTicks);
+ #endif
+
+-                semanubmanager.ProcessFrame();
++                Meter36("preclock"); semanubmanager.ProcessFrame();
+                 BattleHeaderController.CurrentFrameCount++;
+                 BattleHeaderController.Instance.SetRestTime(BattleLeftTime);
+                 if (BattleLeftTime <= 0.0)
+@@ -1022,7 +1034,7 @@
+                 }
+             }
+             ++FrameCount;
+-            Timing.Step(FrameCount);
++            Meter36("input"); Timing.Step(FrameCount);
+             if (BattleLeftTime <= 0.0 && battleResult != eBattleResult.WIN)
+             {
+ #if ENABLE_THREADING
+@@ -1093,7 +1105,7 @@
+             allocCurrent = GC.GetAllocatedBytesForCurrentThread();
+             _allocSnapshot = allocCurrent;
+ #endif
+-            unitSpineControllerList.ForEach(spineCtrl => spineCtrl.RealUpdate(true));
++            Meter36("before"); unitSpineControllerList.ForEach(spineCtrl => spineCtrl.RealUpdate(true));Meter36("after");
+ #if UNITY_5_3_OR_NEWER
+             if (!skipping && !skipUB)
+                unitSpineControllerList.ForEach(spineCtrl => spineCtrl.RealLateUpdate());
+@@ -6522,3 +6534,4 @@
+         }
+     }
+ }
++

@@ -1,0 +1,19 @@
+--- a/Assets/Scrips/Elements/Battle/BattleSimulationServer.cs
++++ b/Assets/Scrips/Elements/Battle/BattleSimulationServer.cs
+@@ -264,7 +264,6 @@
+         public SetPlanDefinition SetPlan {get;set;}
+         public int InputDelay {get;set;}
+         public int[][] ClockSwitches {get;set;}
+-        public int[][] AnimationTaps {get;set;}
+         public bool RecordCuts {get;set;}
+         public int CalcStats { get; set; } = 0;
+         public List<PCRCaculator.UnitData> PlayerList { get; set; }
+@@ -317,7 +316,7 @@
+             return new BattleSimulationRequest
+             {
+                 CalcStats = this.CalcStats,
+-                SetPlan=this.SetPlan?.Clone(), InputDelay=this.InputDelay, ClockSwitches=this.ClockSwitches, AnimationTaps=this.AnimationTaps, RecordCuts=this.RecordCuts,
++                SetPlan=this.SetPlan?.Clone(), InputDelay=this.InputDelay, ClockSwitches=this.ClockSwitches, RecordCuts=this.RecordCuts,
+                 OptimizationTarget = this.OptimizationTarget,
+                 OptimizationTpDemand = this.OptimizationTpDemand,
+                 BattleTime = this.BattleTime,

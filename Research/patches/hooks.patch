@@ -1,0 +1,90 @@
+--- a/Assets/Scrips/Elements/Battle/BattleSimulationServer.cs
++++ b/Assets/Scrips/Elements/Battle/BattleSimulationServer.cs
+@@ -224,6 +224,10 @@
+
+     public class BattleSimulationResponse
+     {
++        public long[] EndHp {get;set;}
++        public List<int[]> Cuts {get;set;}
++        public IReadOnlyList<string> PlanTrace {get;set;}
++        public IReadOnlyList<string> PlanErrors {get;set;}
+         public List<PCRCaculator.UnitData> PlayerList { get; set; }
+         public List<PCRCaculator.UnitData> EnemyList { get; set; }
+         public bool Success { get; set; }
+@@ -257,6 +261,11 @@
+     [Serializable]
+     public class BattleSimulationRequest
+     {
++        public SetPlanDefinition SetPlan {get;set;}
++        public int InputDelay {get;set;}
++        public int[][] ClockSwitches {get;set;}
++        public int[][] AnimationTaps {get;set;}
++        public bool RecordCuts {get;set;}
+         public int CalcStats { get; set; } = 0;
+         public List<PCRCaculator.UnitData> PlayerList { get; set; }
+         public List<PCRCaculator.UnitData> EnemyList { get; set; }
+@@ -308,6 +317,7 @@
+             return new BattleSimulationRequest
+             {
+                 CalcStats = this.CalcStats,
++                SetPlan=this.SetPlan?.Clone(), InputDelay=this.InputDelay, ClockSwitches=this.ClockSwitches, AnimationTaps=this.AnimationTaps, RecordCuts=this.RecordCuts,
+                 OptimizationTarget = this.OptimizationTarget,
+                 OptimizationTpDemand = this.OptimizationTpDemand,
+                 BattleTime = this.BattleTime,
+--- a/Assets/Scrips/Elements/Battle/MyGameCtrl.cs
++++ b/Assets/Scrips/Elements/Battle/MyGameCtrl.cs
+@@ -538,6 +538,7 @@
+             BattleStats.Reset();
+             BattleStats.ConfigureActionProgressSnapshots(req.ActionProgressFrames, req.BattleTime);
+             // Only use the minimal parameters provided by the HTTP request
++            Timing.Reset(req);
+             IsAutoMode = req.IsAutoMode;
+             IsSetMode = req.IsSetMode;
+             IsSemanMode = req.IsSemanMode;
+--- a/Assets/Scrips/Elements/Battle/BattleManager.cs
++++ b/Assets/Scrips/Elements/Battle/BattleManager.cs
+@@ -1022,6 +1022,7 @@
+                 }
+             }
+             ++FrameCount;
++            Timing.Step(FrameCount);
+             if (BattleLeftTime <= 0.0 && battleResult != eBattleResult.WIN)
+             {
+ #if ENABLE_THREADING
+@@ -5047,6 +5048,7 @@
+             //    yield return (object)null;
+             MyGameCtrl.Instance.Initialize();
+             MyGameCtrl.Instance.ApplyPendingServerSetState();
++            Timing.Ready(MyGameCtrl.Instance.playerUnitCtrl);
+             /*
+             while (!MyGameCtrl.Instance.IsUnitCreated)
+             {
+--- a/Assets/Scrips/Elements/UnitCtrl.cs
++++ b/Assets/Scrips/Elements/UnitCtrl.cs
+@@ -14857,6 +14857,7 @@
+             battleManager.ubmanager.UbExecCallback(this, battleManager.UnitList.IndexOf(this));
+             battleManager.scriptMgr?.UbExecCallback(UnitId);
+             ++UbCounter;
++            Elements.Battle.Timing.Cut(this);
+             //this.battleCameraEffect.DAHAALGOJNA = Vector3.zero;
+             for (int index = 0; index < battleManager.UnitList.Count; ++index)
+                 battleManager.UnitList[index].ThanksTargetUnitId = 0;
+--- a/PCRCalculatorServer/ApiController.cs
++++ b/PCRCalculatorServer/ApiController.cs
+@@ -23,7 +23,7 @@
+     [ApiController]
+     public class ApiController : Controller
+     {
+-        private static readonly ThreadController controller = new();
++        private static readonly ThreadController controller = new(Environment.ProcessorCount);
+         private static readonly JsonSerializerOptions DebugJsonOptions = new()
+         {
+             IncludeFields = true,
+@@ -142,6 +142,7 @@
+                         OptimizationFitness = GetOptimizationFitness(request)
+                     };
+
++                    Timing.Read(response[index]);
+                     if (request.IsGuildBattle && request.IsSemanMode)
+                     {
+                         response[index].SemanUBNum = BattleManager.Instance.semanubmanager.UBNums;
