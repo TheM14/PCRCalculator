@@ -2,7 +2,7 @@
 
 ## TheM14 的服务端研究补丁
 
-这是 [cc004/PCRCalculator](https://github.com/cc004/PCRCalculator) 的非官方 fork。修改者为 **TheM14**。研究版本基于上游 [`773f346a`](https://github.com/cc004/PCRCalculator/commit/773f346a1bb4a0bc0b5ba505e8ae15c3ca9fb06c)，本次归档标识为 `research-20261224`。
+这是 [cc004/PCRCalculator](https://github.com/cc004/PCRCalculator) 的非官方 fork。研究补丁由 **TheM14** 维护。研究版基于上游 [`773f346a`](https://github.com/cc004/PCRCalculator/commit/773f346a1bb4a0bc0b5ba505e8ae15c3ca9fb06c)，默认包含 [zeokim1145 提交的上游修复 #41](https://github.com/cc004/PCRCalculator/pull/41)，用双精度计算普攻强化倍率。复现 `research-20261224` 时可按[构建说明](Research/README.md#从源码构建)加上 `--archived`。
 
 **本 fork 根据上游许可证的要求公开修改版对应源码。本项目遵循上游 [MZQ Noncommercial and Source-Sharing License 1.0](LICENSE)，限非商业使用。** 上游许可证原文保留，第三方组件与资源各自适用原有授权。
 

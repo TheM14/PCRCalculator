@@ -1,6 +1,8 @@
 # 服务端研究版
 
-TheM14 修改，归档版本 `research-20261224`。按上游 [LICENSE](../LICENSE) 第 4、5、7 条公开对应源码，沿用原许可证。此目录和本仓库历史中的 [上游源码 773f346a](https://github.com/TheM14/PCRCalculator/tree/773f346a1bb4a0bc0b5ba505e8ae15c3ca9fb06c) 共同组成研究版的源码。分支上后续合入的改动不影响固定版本的重建。
+TheM14 维护。按上游 [LICENSE](../LICENSE) 第 4、5、7 条公开对应源码，沿用原许可证。此目录和本仓库历史中的 [上游源码 773f346a](https://github.com/TheM14/PCRCalculator/tree/773f346a1bb4a0bc0b5ba505e8ae15c3ca9fb06c) 组成归档版 `research-20261224`。
+
+2026 年 12 月 25 日起，默认研究构建同时使用 [上游 #41](https://github.com/cc004/PCRCalculator/pull/41) 合入时的 [UnitActionController.cs](https://github.com/cc004/PCRCalculator/blob/35ad85f16abccd951a780f343bf372ed46004f63/Assets/Scrips/Elements/UnitActionController.cs#L774)。zeokim1145 的修复让普通攻击的强化倍率在取整前保留双精度。对照旧结果时请记录构建选项。
 
 ## 从源码构建
 
@@ -13,11 +15,15 @@ py -3.12 -m venv Research/out/venv
 $python = (Resolve-Path Research/out/venv/Scripts/python.exe).Path
 & $python -B Research/build.py check
 & $python -B Research/build.py build replay
+# 仅在复现 research-20261224 时使用
+& $python -B Research/build.py build replay --archived
 ```
 
 请保留 Git 历史。若使用浅克隆，可执行 `git fetch --unshallow`。每次构建都会在 `Research/out/` 中创建独立目录，打印源码和二进制路径。脚本从本仓库读取固定提交，应用 [通用接入补丁](patches/hooks.patch) 和所选配置的增量补丁，再放入 [SetPlan.cs](src/SetPlan.cs) 与对应的 `Timing.cs`。修改 [src](src) 或 [patches](patches) 后重新构建即可。
 
-`check` 对每个配置分别应用补丁，核对 [参考校验值](sources.json)。计算范围包含 7 个涉及改动的上游文件和 2 个新增 C# 文件，统一换行并忽略 UTF-8 BOM 和文件末尾空行。该检查无需游戏数据，只验证源码内容。自行改动后指纹会变化。
+`check` 对每个配置分别应用补丁，核对 [参考校验值](sources.json)。计算范围包含 7 个涉及改动的上游文件和 2 个新增 C# 文件，统一换行并忽略 UTF-8 BOM 和文件末尾空行。另按字节比较两个固定提交的普攻控制器，确认只变更了 #41 涉及的倍率表达式。该检查无需游戏数据，只验证源码内容。自行改动后指纹会变化。
+
+`build` 和 `viewers` 都支持 `--archived`。构建日志中的 `Attack multiplier` 会标明选用了 `upstream #41` 还是 `research-20261224`。已生成的二进制文件需重新构建才能使用修复。
 
 ## 本机运行
 
@@ -66,7 +72,7 @@ dotnet PCRCalculatorServer.dll --server --host 127.0.0.1 --port 8080
 | --- | --- |
 | [replay](src/replay/Timing.cs) | 完整逐键回放。与 buttons 共用源码，构建时去掉 DONT_USE_EX。 |
 | [events](src/events/Timing.cs)、buttons | 早期事件控制版和逐键版。events 尚无 AnimationTaps。 |
-| [pilot](src/pilot/Timing.cs)、[planner](src/planner/Timing.cs) | InputDelay 取 -963 时，AnimationTaps 首行为随 UB 推进的灯态掩码，后续行为帧与掩码。planner 另支持触发者、次数与掩码三元组。 |
+| [pilot](src/pilot/Timing.cs)、[planner](src/planner/Timing.cs) | InputDelay 取 -963 时，AnimationTaps 首行为随 UB 推进的 SET 状态掩码，后续行为帧与掩码。planner 另支持触发者、次数与掩码三元组。 |
 | [observe](patches/observe.patch) | 扩展技能与命中时的攻击、防御、暴伤及 TP 记录。 |
 | [diagnostic](DIAGNOSTICS.md) | D5 专用机制对照。单独构建，禁止把更改条件的结果当作实战伤害。 |
 | [guide](src/guide/Timing.cs) | 普通输入用于回放。InputDelay 取 -1313 时启用计划，要求 RecordCuts 为 true。首行为初始掩码、容差、尾段掩码和唤醒帧，后续行为槽位、模式、参考帧。模式 0 为 SET，1 为 AUTO，大于 1 表示指定战斗帧。 |

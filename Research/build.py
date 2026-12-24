@@ -12,6 +12,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 OUT = HERE / "out"
 BASE = "773f346a1bb4a0bc0b5ba505e8ae15c3ca9fb06c"
+RATE_FIX = "35ad85f16abccd951a780f343bf372ed46004f63"  # cc004/PCRCalculator#41
+ATTACK = "Assets/Scrips/Elements/UnitActionController.cs"
 BATTLE = "Assets/Scrips/Elements/Battle/"
 PROJECT = "PCRCalculatorServer/PCRCalculatorServer.csproj"
 FILES = (
@@ -59,10 +61,24 @@ def apply(tree, name):
         str(HERE / "patches" / (name + ".patch")))
 
 
-def prepare(tree, source, profile):
+def install_rate_fix(tree):
+    """Use exactly the upstream controller, preserving the pinned research base."""
+    path = tree / ATTACK
+    old = path.read_bytes()
+    new = subprocess.check_output(["git", "show", RATE_FIX + ":" + ATTACK], cwd=ROOT)
+    before = b"_additionalAttackEnhance / 10000.0f + 1.0f"
+    after = b"_additionalAttackEnhance / 10000.0 + 1.0"
+    if old.count(before) != 1 or old.replace(before, after) != new:
+        raise SystemExit("Unexpected UnitActionController change in upstream #41")
+    path.write_bytes(new)
+
+
+def prepare(tree, source, profile, archived=False):
     timing, extra = PROFILES[profile]
     with zipfile.ZipFile(source) as package:
         package.extractall(tree)
+    if not archived:
+        install_rate_fix(tree)
     # Only the edited files need canonical line endings for git apply.
     for name in FILES:
         path = tree / name
@@ -90,25 +106,27 @@ def check():
         raise SystemExit("Profile list differs from sources.json")
     with tempfile.TemporaryDirectory(dir=OUT) as temp:
         source = Path(temp) / "base.zip"
-        archive(source, FILES)
+        archive(source, (*FILES, ATTACK))
         for key in PROFILES:
             tree = Path(temp) / key
-            prepare(tree, source, key)
+            prepare(tree, source, key, archived=True)
             value = fingerprint(tree)
             if value != hashes[key]:
                 raise SystemExit(f"{key}: unexpected source fingerprint {value}")
-            print(f"{key:15} OK  {value[:12]}")
+            install_rate_fix(tree)
+            print(f"{key:15} OK  {value[:12]}  + upstream #41")
 
 
-def build(profile, viewers=False):
+def build(profile, viewers=False, archived=False):
     if profile == "diagnostic":
         print("DIAGNOSTIC ONLY: this profile can change combat rules.", flush=True)
     work = Path(tempfile.mkdtemp(prefix=profile + "-", dir=OUT))
     print("Workspace:", work, flush=True)
+    print("Attack multiplier:", "research-20261224" if archived else "upstream #41", flush=True)
     with tempfile.TemporaryDirectory(dir=OUT) as temp:
         source = Path(temp) / "base.zip"
         archive(source, INPUTS)
-        prepare(work / "src", source, profile)
+        prepare(work / "src", source, profile, archived=archived)
     binary = work / ("engine3" if viewers else "bin")
     command = ["dotnet", "build", str(work / "src" / PROJECT), "-c", "Release",
                "-o", str(binary), "--nologo"]
@@ -131,14 +149,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("check", help="apply all patch sets without running .NET")
-    commands.add_parser("viewers", help="build the legacy buttons server and pose projects")
+    viewers = commands.add_parser("viewers", help="build the legacy buttons server and pose projects")
     compile_one = commands.add_parser("build", help="build a server, without starting it")
     compile_one.add_argument("profile", nargs="?", default="replay", choices=list(PROFILES))
+    for command in (compile_one, viewers):
+        command.add_argument("--archived", action="store_true",
+                             help="reproduce research-20261224 without upstream #41")
     args = parser.parse_args()
     OUT.mkdir(exist_ok=True)
     if args.action == "check":
         check()
     elif args.action == "viewers":
-        build("buttons", viewers=True)
+        build("buttons", viewers=True, archived=args.archived)
     else:
-        build(args.profile)
+        build(args.profile, archived=args.archived)
